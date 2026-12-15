@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "1066312451791",
+    "project_id": "rabimmojstra-6c0df",
+    "storage_bucket": "rabimmojstra-6c0df.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1066312451791:android:1efa5562b005c5c17159ba",
+        "android_client_info": {
+          "package_name": "com.example.rabim_mojstra"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCpFegHXTSlTRzXaZyVEs6DoXchWsNuMT0"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
