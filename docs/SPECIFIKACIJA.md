@@ -585,67 +585,67 @@ flowchart LR
 
 #### Prijava / Registracija
 
-![Prijava](img/prijava.png)
+<img src="img/prijava.png" alt="Prijava" width="250">
 
 Preklop med prijavo in registracijo, povezava »Pozabljeno geslo?« pri prijavi, pri registraciji izbira vloge (stranka ali izvajalec) in dodatna polja za izvajalca. **Pokriva:** US-01, US-02, US-17
 
 #### Domov stranke
 
-![Domov stranke](img/domov-stranke.png)
+<img src="img/domov-stranke.png" alt="Domov stranke" width="250">
 
 Pozdrav, iskalna vrstica, mreža 15ih kategorij in sponzorirani izvajalci. Gumb »Novo povpraševanje« in ikona seznama za »Moja povpraševanja«. **Pokriva:** US-03, US-04, US-15
 
 #### Seznam izvajalcev
 
-![Seznam izvajalcev](img/seznam-izvajalcev.png)
+<img src="img/seznam-izvajalcev.png" alt="Seznam izvajalcev" width="250">
 
 Kartice izvajalcev z imenom, kategorijami, krajem in oceno, iskalno polje. **Pokriva:** US-03, US-04, US-15
 
 #### Podrobnosti izvajalca
 
-![Podrobnosti izvajalca](img/podrobnosti-izvajalca.png)
+<img src="img/podrobnosti-izvajalca.png" alt="Podrobnosti izvajalca" width="250">
 
 Podatki o podjetju, gumb »Oddaj povpraševanje«, galerija izdelkov in ocene. **Pokriva:** US-05, US-06, US-13
 
 #### Novo povpraševanje
 
-![Novo povpraševanje](img/novo-povprasevanje.png)
+<img src="img/novo-povprasevanje.png" alt="Novo povpraševanje" width="250">
 
 Izbira kategorije, naslov, opis, kraj, neobvezen proračun in do 4 slike. **Pokriva:** US-06, US-07
 
 #### Moja povpraševanja
 
-![Moja povpraševanja](img/moja-povprasevanja.png)
+<img src="img/moja-povprasevanja.png" alt="Moja povpraševanja" width="250">
 
 Seznam povpraševanj stranke z oznako statusa. **Pokriva:** US-06, US-10
 
 #### Podrobnosti povpraševanja (stranka)
 
-![Podrobnosti povpraševanja](img/podrobnosti-povprasevanja.png)
+<img src="img/podrobnosti-povprasevanja.png" alt="Podrobnosti povpraševanja" width="250">
 
 Opis, slike, prejete ponudbe od najcenejše, gumb »Sprejmi ponudbo«, po končanem delu izvajalca gumb »Oceni izvajalca« ter prikaz oddane ocene. **Pokriva:** US-07, US-10, US-11
 
 #### Domov izvajalca
 
-![Domov izvajalca](img/domov-izvajalca.png)
+<img src="img/domov-izvajalca.png" alt="Domov izvajalca" width="250">
 
 Zavihki »Povpraševanja« (ustrezna odprta povpraševanja), »Ponudbe« (poslane ponudbe s statusom) in »Dela« (sprejeta dela s statusom). **Pokriva:** US-08, US-09, US-18
 
 #### Pošlji ponudbo
 
-![Pošlji ponudbo](img/poslji-ponudbo.png)
+<img src="img/poslji-ponudbo.png" alt="Pošlji ponudbo" width="250">
 
 Podrobnosti povpraševanja s slikami stranke in obrazec za ceno, čas in sporočilo. **Pokriva:** US-09
 
 #### Podrobnosti dela (izvajalec)
 
-![Podrobnosti dela](img/podrobnosti-dela.png)
+<img src="img/podrobnosti-dela.png" alt="Podrobnosti dela" width="250">
 
 Opis in slike povpraševanja, dogovorjena ponudba, podatki stranke s kopiranjem telefona in e-pošte ter gumb »Označi delo kot končano«. **Pokriva:** US-18, US-19
 
 #### Moj profil
 
-![Moj profil](img/moj-profil.png)
+<img src="img/moj-profil.png" alt="Moj profil" width="250">
 
 Urejanje osebnih podatkov in podatkov podjetja, galerija izdelkov, izbira videza, pošiljanje povezave za geslo in odjava. **Pokriva:** US-12, US-13, US-14, US-16
 
