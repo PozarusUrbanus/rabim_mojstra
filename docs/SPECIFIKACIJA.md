@@ -5,7 +5,7 @@
 | **Člani** | Urban Požar (63240253) |
 | **Repozitorij** | https://github.com/PozarusUrbanus/rabim_mojstra |
 | **Platforma in orodja** | iOS (testirano na iPhonu), Flutter 3.50.1 (Dart), Firebase Authentication in Cloud Firestore. Razvoj v VS Code in Xcode na macOS. |
-| **Različica dokumenta** | 0.3, 17. 12. 2026 |
+| **Različica dokumenta** | 1.0, 17. 12. 2026 |
 
 ---
 
@@ -13,7 +13,7 @@
 
 ### 1.1 Namen
 
-Rabim mojstra povezuje ljudi, ki potrebujejo storitev na domu (električar, vodovodar, pleskar, mizar, gradbenik), z izvajalci, ki so s.p. ali d.o.o. Stranka na enem mestu odda povpraševanje z opisom in slikami, prejme ponudbe več izvajalcev, izbere eno in po opravljenem delu izvajalca oceni. Izvajalec predstavi podjetje in svoje izdelke ter pošilja ponudbe na povpraševanja v svojih kategorijah.
+Rabim mojstra povezuje ljudi, ki potrebujejo storitev na domu (električar, vodovodar, pleskar, mizar, gradbenik...), z izvajalci, ki so s.p. ali d.o.o. Stranka na enem mestu odda povpraševanje z opisom in slikami, prejme ponudbe več izvajalcev, izbere eno in po opravljenem delu izvajalca oceni. Izvajalec predstavi podjetje in svoje izdelke ter pošilja ponudbe na povpraševanja v svojih kategorijah.
 
 **Povezava z elektronskim in mobilnim poslovanjem:** aplikacija je digitalna tržnica (marketplace), ki povezuje ponudnike in kupce storitev. Digitaliziran je celoten poslovni proces povpraševanje → ponudba → izbira → izvedba → ocena. Zaupanje med neznanimi strankami in izvajalci gradijo ocene in galerija opravljenih del. Predviden poslovni model so sponzorirane objave izvajalcev (v aplikaciji že deluje označevanje in prednostno razvrščanje sponzoriranih izvajalcev).
 
@@ -39,7 +39,7 @@ Rabim mojstra povezuje ljudi, ki potrebujejo storitev na domu (električar, vodo
 - urejanje profila stranke in izvajalca, galerijo izdelkov izvajalca,
 - svetel, temen in sistemski videz, pošiljanje povezave za spremembo gesla v profilu in ponastavitev pozabljenega gesla na prijavnem zaslonu.
 
-**Izven obsega** (v tej različici aplikacija tega ne dela):
+**Izven obsega** :
 
 - plačevanje in provizije prek aplikacije,
 - klepet med stranko in izvajalcem ter potisna obvestila,
@@ -518,7 +518,7 @@ Scenario: Po oceni stranke
 
 | Oznaka | Kategorija | Zahteva | Kako preverimo |
 |---|---|---|---|
-| NFR-01 | Zmogljivost | Po tapu na kategorijo se seznam do 50 izvajalcev prikaže v manj kot 2 s na Wi-Fi povezavi. | Ročni test na iPhonu (model iPhone15,5) s štoparico, 3 ponovitve. |
+| NFR-01 | Zmogljivost | Po tapu na kategorijo se seznam do 50 izvajalcev prikaže v manj kot 1 s na Wi-Fi povezavi. | Ročni test na iPhonu (model iPhone 15 plus) s štoparico, 3 ponovitve. |
 | NFR-02 | Zmogljivost | Vsaka naložena slika je po stiskanju največ 1024 px široka in največ 700 KB. Večje aplikacija zavrne. | Branje kode (`pickImages`) in test z veliko sliko. |
 | NFR-03 | Varnost (MASVS-AUTH) | Avtentikacijo opravlja Firebase Authentication. Geslo ima vsaj 6 znakov in ni shranjeno v Firestoreju. | Pregled zbirke `users` v konzoli (ni polja za geslo), poskus registracije s 5 znaki. |
 | NFR-04 | Varnost (MASVS-NETWORK) | Vsa komunikacija s Firebase poteka šifrirano (TLS prek uradnih SDK-jev), aplikacija ne uporablja lastnih nešifriranih povezav. | Pregled uporabljenih paketov in kode (ni neposrednih http klicev). |
@@ -526,7 +526,7 @@ Scenario: Po oceni stranke
 | NFR-06 | Zanesljivost | Registracija, sprejem ponudbe in oddaja ocene so atomarne operacije (batch oziroma transakcija): izvedejo se v celoti ali nič. | Branje kode in test: pri napaki se stanje ne spremeni. |
 | NFR-07 | Zanesljivost | Brez povezave prijava in registracija javita »Ni internetne povezave.«. Že naloženi podatki se berejo iz predpomnilnika Firestore SDK. Pisanje brez povezave ni zajamčeno (glej 3.2). | Ročni test v letalskem načinu. |
 | NFR-08 | Dostopnost | Dotikalne površine so velike vsaj 40 × 40 pt (zvezdice pri oceni 40 × 40 pt, gumbi in polja Material 3 privzeto 48 dp). Aplikacija je berljiva v svetlem in temnem načinu. | Ročni pregled vseh zaslonov v obeh načinih. |
-| NFR-09 | Združljivost | Aplikacija je testirana na iOS 27.2 (iPhone, model iPhone15,5). Android ni testiran. | Zagon na napravi z `flutter run`. |
+| NFR-09 | Združljivost | Aplikacija je testirana na iOS 27.2 (iPhone, model iPhone 15 plus). Android ni testiran. | Zagon na napravi z `flutter run`. |
 | NFR-10 | Uporabnost | Vsa besedila v vmesniku so v slovenščini, napake so izpisane v razumljivih sporočilih (ne kot tehnične kode), kjer je to mogoče. | Ročni pregled sporočil po scenarijih iz razdelka 2. |
 
 ### 3.1 Osebni podatki in dovoljenja
@@ -593,7 +593,7 @@ Preklop med prijavo in registracijo, povezava »Pozabljeno geslo?« pri prijavi,
 
 ![Domov stranke](img/domov-stranke.png)
 
-Pozdrav, iskalna vrstica, mreža petih kategorij in sponzorirani izvajalci. Gumb »Novo povpraševanje« in ikona seznama za »Moja povpraševanja«. **Pokriva:** US-03, US-04, US-15
+Pozdrav, iskalna vrstica, mreža 15ih kategorij in sponzorirani izvajalci. Gumb »Novo povpraševanje« in ikona seznama za »Moja povpraševanja«. **Pokriva:** US-03, US-04, US-15
 
 #### Seznam izvajalcev
 
@@ -1138,3 +1138,4 @@ stateDiagram-v2
 | 0.1 | 15. 12. 2026 | Prva različica specifikacije |
 | 0.2 | 16. 12. 2026 | Dodana ponastavitev pozabljenega gesla na prijavnem zaslonu (US-17) |
 | 0.3 | 17. 12. 2026 | Izvajalec po sprejemu vidi podatke stranke (US-18) in označi delo kot končano (US-19), ocena šele po končanem delu (US-11), nov status `completed`, 15 kategorij storitev |
+| 1.0 | 21. 12. 2026 | Pregledane vse funkcionalnosti in "končna aplikacija" |
