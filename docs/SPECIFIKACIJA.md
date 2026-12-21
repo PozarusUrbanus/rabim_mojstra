@@ -5,7 +5,7 @@
 | **Člani** | Urban Požar (63240253) |
 | **Repozitorij** | https://github.com/PozarusUrbanus/rabim_mojstra |
 | **Platforma in orodja** | iOS (testirano na iPhonu), Flutter 3.50.1 (Dart), Firebase Authentication in Cloud Firestore. Razvoj v VS Code in Xcode na macOS. |
-| **Različica dokumenta** | 1.0, 17. 12. 2026 |
+| **Različica dokumenta** | 1.0, 21. 12. 2026 |
 
 ---
 
@@ -39,7 +39,7 @@ Rabim mojstra povezuje ljudi, ki potrebujejo storitev na domu (električar, vodo
 - urejanje profila stranke in izvajalca, galerijo izdelkov izvajalca,
 - svetel, temen in sistemski videz, pošiljanje povezave za spremembo gesla v profilu in ponastavitev pozabljenega gesla na prijavnem zaslonu.
 
-**Izven obsega** :
+**Izven obsega** (v tej različici aplikacija tega ne dela):
 
 - plačevanje in provizije prek aplikacije,
 - klepet med stranko in izvajalcem ter potisna obvestila,
@@ -76,7 +76,7 @@ Rabim mojstra povezuje ljudi, ki potrebujejo storitev na domu (električar, vodo
 Scenario: Registracija stranke
   Given sem na zaslonu Prijava in tapnem »Nimaš računa? Registriraj se«
   When izberem »Stranka«, vnesem ime, veljavno e-pošto, geslo z vsaj 6 znaki, telefon in kraj ter tapnem »Registracija«
-  Then se ustvari račun in odpre domači zaslon z besedilom »Pozdravljen, ‹ime›!«
+  Then se ustvari račun in odpre domači zaslon z besedilom »Pozdravljen, Ana!«
 
 Scenario: Registracija izvajalca
   Given sem na obrazcu za registracijo
@@ -593,7 +593,7 @@ Preklop med prijavo in registracijo, povezava »Pozabljeno geslo?« pri prijavi,
 
 <img src="img/domov-stranke.png" alt="Domov stranke" width="250">
 
-Pozdrav, iskalna vrstica, mreža 15ih kategorij in sponzorirani izvajalci. Gumb »Novo povpraševanje« in ikona seznama za »Moja povpraševanja«. **Pokriva:** US-03, US-04, US-15
+Pozdrav, iskalna vrstica, mreža 15 kategorij in sponzorirani izvajalci. Gumb »Novo povpraševanje« in ikona seznama za »Moja povpraševanja«. **Pokriva:** US-03, US-04, US-15
 
 #### Seznam izvajalcev
 
