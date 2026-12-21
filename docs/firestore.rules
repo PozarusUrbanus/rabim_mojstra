@@ -1,0 +1,116 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function isUser(uid) {
+      return signedIn() && request.auth.uid == uid;
+    }
+
+    // Katera polja se spreminjajo pri posodobitvi dokumenta
+    function changed() {
+      return request.resource.data.diff(resource.data).affectedKeys();
+    }
+
+    // ---------- UPORABNIKI ----------
+    match /users/{uid} {
+      allow read: if signedIn();
+      allow create: if isUser(uid)
+        && request.resource.data.role in ['customer', 'provider'];
+      // vloge po registraciji ni mogoče spremeniti
+      allow update: if isUser(uid)
+        && request.resource.data.role == resource.data.role;
+      allow delete: if false;
+    }
+
+    // ---------- IZVAJALCI ----------
+    match /providers/{uid} {
+      allow read: if signedIn();
+      allow create: if isUser(uid)
+        && getAfter(/databases/$(database)/documents/users/$(uid)).data.role == 'provider'
+        && request.resource.data.isSponsored == false
+        && request.resource.data.reviewCount == 0
+        && request.resource.data.avgRating == 0;
+      allow update: if
+        // izvajalec ureja svoj profil, ne pa ocen in sponzorstva
+        (isUser(uid)
+          && !changed().hasAny(['avgRating', 'reviewCount', 'isSponsored', 'createdAt']))
+        // stranka ob oddaji ocene posodobi samo povprečje in število ocen
+        || (signedIn() && changed().hasOnly(['avgRating', 'reviewCount']));
+      allow delete: if false;
+    }
+
+    // ---------- POVPRAŠEVANJA ----------
+    match /requests/{requestId} {
+      allow read: if signedIn();
+      allow create: if signedIn()
+        && request.resource.data.customerId == request.auth.uid
+        && request.resource.data.status == 'open';
+      // stranka: sprejme ponudbo (open -> accepted) ali zaključi z oceno (completed -> closed)
+      allow update: if signedIn()
+        && resource.data.customerId == request.auth.uid
+        && request.resource.data.customerId == resource.data.customerId
+        && ((resource.data.status == 'open' && request.resource.data.status == 'accepted')
+          || (resource.data.status == 'completed' && request.resource.data.status == 'closed'));
+      // izvajalec sprejete ponudbe označi delo kot končano (accepted -> completed)
+      allow update: if signedIn()
+        && resource.data.status == 'accepted'
+        && request.resource.data.status == 'completed'
+        && changed().hasOnly(['status'])
+        && get(/databases/$(database)/documents/offers/$(resource.data.acceptedOfferId)).data.providerId == request.auth.uid;
+      allow delete: if signedIn()
+        && resource.data.customerId == request.auth.uid;
+    }
+
+    // ---------- PONUDBE ----------
+    // Ponudbo vidita samo stranka in izvajalec, ki jo je poslal.
+    match /offers/{offerId} {
+      // pri neobstoječem dokumentu je resource == null (preverjanje "že poslana ponudba")
+      allow get: if signedIn()
+        && (resource == null
+          || resource.data.customerId == request.auth.uid
+          || resource.data.providerId == request.auth.uid);
+      allow list: if signedIn()
+        && (resource.data.customerId == request.auth.uid
+          || resource.data.providerId == request.auth.uid);
+      allow create: if signedIn()
+        && request.resource.data.providerId == request.auth.uid
+        && request.resource.data.status == 'pending'
+        && offerId == request.resource.data.requestId + '_' + request.auth.uid
+        && get(/databases/$(database)/documents/requests/$(request.resource.data.requestId)).data.customerId
+            == request.resource.data.customerId
+        && get(/databases/$(database)/documents/requests/$(request.resource.data.requestId)).data.status == 'open';
+      // stranka lahko spremeni samo status (sprejeta / zavrnjena)
+      allow update: if signedIn()
+        && resource.data.customerId == request.auth.uid
+        && changed().hasOnly(['status']);
+      allow delete: if false;
+    }
+
+    // ---------- OCENE ----------
+    match /reviews/{reviewId} {
+      allow read: if signedIn();
+      allow create: if signedIn()
+        && request.resource.data.customerId == request.auth.uid
+        && reviewId == request.resource.data.requestId
+        && request.resource.data.rating >= 1
+        && request.resource.data.rating <= 5
+        && get(/databases/$(database)/documents/requests/$(reviewId)).data.customerId == request.auth.uid
+        && get(/databases/$(database)/documents/requests/$(reviewId)).data.status == 'completed';
+      allow update, delete: if false;
+    }
+
+    // ---------- SLIKE ----------
+    match /images/{imageId} {
+      allow read: if signedIn();
+      allow create: if signedIn()
+        && request.resource.data.ownerId == request.auth.uid
+        && request.resource.data.data.size() < 1000000;
+      allow update: if false;
+      allow delete: if signedIn() && resource.data.ownerId == request.auth.uid;
+    }
+  }
+}
