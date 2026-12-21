@@ -5,6 +5,7 @@ import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'firebase_options.dart';
@@ -19,6 +20,16 @@ const Map<String, String> kCategories = {
   'pleskar': 'Pleskar',
   'mizar': 'Mizar',
   'gradbenik': 'Gradbenik',
+  'zidar': 'Zidar',
+  'keramicar': 'Keramičar',
+  'parketar': 'Parketar',
+  'krovec': 'Krovec / klepar',
+  'ogrevanje': 'Ogrevanje in klima',
+  'vrtnar': 'Vrtnar',
+  'cistilec': 'Čiščenje',
+  'selitve': 'Selitve',
+  'kljucavnicar': 'Ključavničar',
+  'servis': 'Servis aparatov',
 };
 
 // ============================================================
@@ -396,6 +407,59 @@ class _AuthScreenState extends State<AuthScreen> {
     }
   }
 
+  Future<void> _forgotPassword() async {
+    final controller = TextEditingController(text: _email.text.trim());
+    final email = await showDialog<String>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Pozabljeno geslo'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Text(
+                'Vnesi e-pošto svojega računa. Poslali ti bomo povezavo za nastavitev novega gesla.'),
+            const SizedBox(height: 12),
+            TextField(
+              controller: controller,
+              keyboardType: TextInputType.emailAddress,
+              autocorrect: false,
+              decoration: const InputDecoration(
+                  labelText: 'E-pošta', border: OutlineInputBorder()),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+              onPressed: () => Navigator.pop(ctx),
+              child: const Text('Prekliči')),
+          FilledButton(
+            onPressed: () => Navigator.pop(ctx, controller.text.trim()),
+            child: const Text('Pošlji povezavo'),
+          ),
+        ],
+      ),
+    );
+    if (email == null || !mounted) return;
+
+    if (email.isEmpty || !email.contains('@')) {
+      _showMessage('Vnesi veljaven e-poštni naslov.');
+      return;
+    }
+
+    const sentMessage =
+        'Če račun s tem naslovom obstaja, smo poslali povezavo za spremembo gesla. Preveri tudi mapo z neželeno pošto.';
+    try {
+      await FirebaseAuth.instance.sendPasswordResetEmail(email: email);
+      if (mounted) _showMessage(sentMessage);
+    } on FirebaseAuthException catch (e) {
+      if (!mounted) return;
+      // Ne razkrijemo, ali račun obstaja.
+      _showMessage(e.code == 'user-not-found' ? sentMessage : _authError(e));
+    } catch (e) {
+      if (mounted) _showMessage('Prišlo je do napake: $e');
+    }
+  }
+
   Future<void> _submit() async {
     if (!_formKey.currentState!.validate()) return;
     if (!_isLogin && _role == 'provider' && _selectedCategories.isEmpty) {
@@ -548,6 +612,15 @@ class _AuthScreenState extends State<AuthScreen> {
                           : null,
                     ),
 
+                    if (_isLogin)
+                      Align(
+                        alignment: Alignment.centerRight,
+                        child: TextButton(
+                          onPressed: _loading ? null : _forgotPassword,
+                          child: const Text('Pozabljeno geslo?'),
+                        ),
+                      ),
+
                     if (isRegister) ...[
                       const SizedBox(height: 12),
                       TextFormField(
@@ -661,6 +734,16 @@ const Map<String, IconData> kCategoryIcons = {
   'pleskar': Icons.format_paint,
   'mizar': Icons.carpenter,
   'gradbenik': Icons.construction,
+  'zidar': Icons.foundation,
+  'keramicar': Icons.grid_view,
+  'parketar': Icons.layers,
+  'krovec': Icons.roofing,
+  'ogrevanje': Icons.ac_unit,
+  'vrtnar': Icons.yard,
+  'cistilec': Icons.cleaning_services,
+  'selitve': Icons.local_shipping,
+  'kljucavnicar': Icons.key,
+  'servis': Icons.home_repair_service,
 };
 
 List<Widget> _logoutAction() => [
@@ -810,6 +893,7 @@ class _CustomerHomeState extends State<CustomerHome> {
                               Theme.of(context).colorScheme.onPrimaryContainer),
                       const SizedBox(height: 8),
                       Text(e.value,
+                          textAlign: TextAlign.center,
                           style: TextStyle(
                               fontWeight: FontWeight.w600,
                               color: Theme.of(context)
@@ -880,7 +964,7 @@ class ProviderHome extends StatelessWidget {
         final light = Theme.of(context).brightness == Brightness.light;
 
         return DefaultTabController(
-          length: 2,
+          length: 3,
           child: Scaffold(
             appBar: AppBar(
               title: Text(provider.companyName),
@@ -891,7 +975,8 @@ class ProviderHome extends StatelessWidget {
                 indicatorColor: light ? Colors.white : null,
                 tabs: [
                   Tab(icon: Icon(Icons.inbox), text: 'Povpraševanja'),
-                  Tab(icon: Icon(Icons.request_quote), text: 'Moje ponudbe'),
+                  Tab(icon: Icon(Icons.request_quote), text: 'Ponudbe'),
+                  Tab(icon: Icon(Icons.handyman), text: 'Dela'),
                 ],
               ),
             ),
@@ -899,6 +984,7 @@ class ProviderHome extends StatelessWidget {
               children: [
                 IncomingRequestsTab(provider: provider),
                 MyOffersTab(providerId: provider.id),
+                JobsTab(providerId: provider.id),
               ],
             ),
           ),
@@ -1277,6 +1363,7 @@ class StatusChip extends StatelessWidget {
   static const Map<String, String> _labels = {
     'open': 'Odprto',
     'accepted': 'Sprejeto',
+    'completed': 'Delo končano',
     'closed': 'Zaključeno',
     'pending': 'Čaka na odgovor',
     'rejected': 'Zavrnjeno',
@@ -1284,6 +1371,7 @@ class StatusChip extends StatelessWidget {
   static const Map<String, Color> _colors = {
     'open': Colors.blue,
     'accepted': Colors.green,
+    'completed': Colors.teal,
     'closed': Colors.grey,
     'pending': Colors.orange,
     'rejected': Colors.red,
@@ -1771,11 +1859,31 @@ class RequestDetailScreen extends StatelessWidget {
               ImageGallery(refId: r.id, title: 'Slike'),
               if (r.status == 'accepted') ...[
                 const SizedBox(height: 16),
+                const Card(
+                  child: ListTile(
+                    leading: Icon(Icons.hourglass_top),
+                    title: Text('Ponudba je sprejeta.'),
+                    subtitle: Text(
+                        'Ko izvajalec označi delo kot končano, ga boš lahko ocenil.'),
+                  ),
+                ),
+              ],
+              if (r.status == 'completed') ...[
+                const SizedBox(height: 16),
+                const Card(
+                  child: ListTile(
+                    leading: Icon(Icons.task_alt, color: Colors.green),
+                    title: Text('Izvajalec je označil delo kot končano.'),
+                    subtitle:
+                        Text('Oceni izvajalca, da zaključiš povpraševanje.'),
+                  ),
+                ),
+                const SizedBox(height: 8),
                 FilledButton.icon(
-                  icon: const Icon(Icons.task_alt),
+                  icon: const Icon(Icons.star),
                   label: const Padding(
                     padding: EdgeInsets.symmetric(vertical: 12),
-                    child: Text('Delo je opravljeno – oceni izvajalca'),
+                    child: Text('Oceni izvajalca'),
                   ),
                   onPressed: () => _finishAndReview(context, r),
                 ),
@@ -1792,6 +1900,8 @@ class RequestDetailScreen extends StatelessWidget {
                 stream: db
                     .collection('offers')
                     .where('requestId', isEqualTo: requestId)
+                    .where('customerId',
+                        isEqualTo: FirebaseAuth.instance.currentUser!.uid)
                     .snapshots(),
                 builder: (context, offerSnap) {
                   if (offerSnap.hasError) {
@@ -2792,6 +2902,339 @@ class ImageGallery extends StatelessWidget {
               },
             ),
           ],
+        );
+      },
+    );
+  }
+}
+
+// ============================================================
+// SPREJETA DELA (IZVAJALEC)
+// ============================================================
+
+class JobsTab extends StatelessWidget {
+  final String providerId;
+  const JobsTab({super.key, required this.providerId});
+
+  @override
+  Widget build(BuildContext context) {
+    return StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
+      stream: FirebaseFirestore.instance
+          .collection('offers')
+          .where('providerId', isEqualTo: providerId)
+          .snapshots(),
+      builder: (context, snap) {
+        if (snap.hasError) return Center(child: Text('Napaka: ${snap.error}'));
+        if (!snap.hasData) {
+          return const Center(child: CircularProgressIndicator());
+        }
+        final list = snap.data!.docs
+            .map((d) => OfferModel.fromMap(d.id, d.data()))
+            .where((o) => o.status == 'accepted')
+            .toList()
+          ..sort((a, b) => b.createdAt.compareTo(a.createdAt));
+
+        if (list.isEmpty) {
+          return const Center(
+            child: Padding(
+              padding: EdgeInsets.all(24),
+              child: Text(
+                'Še nimaš sprejetih del. Ko stranka sprejme tvojo ponudbo, se delo pojavi tukaj.',
+                textAlign: TextAlign.center,
+              ),
+            ),
+          );
+        }
+        return ListView.builder(
+          padding: const EdgeInsets.all(12),
+          itemCount: list.length,
+          itemBuilder: (_, i) => JobCard(offer: list[i]),
+        );
+      },
+    );
+  }
+}
+
+class JobCard extends StatelessWidget {
+  final OfferModel offer;
+  const JobCard({super.key, required this.offer});
+
+  @override
+  Widget build(BuildContext context) {
+    return StreamBuilder<DocumentSnapshot<Map<String, dynamic>>>(
+      stream: FirebaseFirestore.instance
+          .collection('requests')
+          .doc(offer.requestId)
+          .snapshots(),
+      builder: (context, snap) {
+        if (!snap.hasData || !snap.data!.exists) {
+          return const Card(child: ListTile(title: Text('Nalaganje...')));
+        }
+        final r = RequestModel.fromMap(offer.requestId, snap.data!.data()!);
+        return Card(
+          child: ListTile(
+            leading: Icon(kCategoryIcons[r.category] ?? Icons.build),
+            title: Text(r.title),
+            subtitle: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                UserName(userId: r.customerId),
+                Text(
+                    '${offer.price.toStringAsFixed(2)} € • ${offer.estimatedDays} dni'),
+              ],
+            ),
+            isThreeLine: true,
+            trailing: StatusChip(r.status),
+            onTap: () => Navigator.push(
+              context,
+              MaterialPageRoute(
+                builder: (_) =>
+                    ProviderJobScreen(requestId: r.id, offer: offer),
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
+class ProviderJobScreen extends StatelessWidget {
+  final String requestId;
+  final OfferModel offer;
+  const ProviderJobScreen(
+      {super.key, required this.requestId, required this.offer});
+
+  Future<void> _markDone(BuildContext context) async {
+    final messenger = ScaffoldMessenger.of(context);
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => AlertDialog(
+        title: const Text('Označim delo kot končano?'),
+        content: const Text('Stranka bo nato lahko ocenila tvoje delo.'),
+        actions: [
+          TextButton(
+              onPressed: () => Navigator.pop(ctx, false),
+              child: const Text('Prekliči')),
+          FilledButton(
+              onPressed: () => Navigator.pop(ctx, true),
+              child: const Text('Označi kot končano')),
+        ],
+      ),
+    );
+    if (ok != true) return;
+
+    try {
+      await FirebaseFirestore.instance
+          .collection('requests')
+          .doc(requestId)
+          .update({'status': 'completed'});
+      messenger.showSnackBar(const SnackBar(
+          content:
+              Text('Delo je označeno kot končano. Stranka ga lahko zdaj oceni.')));
+    } catch (e) {
+      messenger.showSnackBar(SnackBar(content: Text('Napaka: $e')));
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(title: const Text('Sprejeto delo')),
+      body: StreamBuilder<DocumentSnapshot<Map<String, dynamic>>>(
+        stream: FirebaseFirestore.instance
+            .collection('requests')
+            .doc(requestId)
+            .snapshots(),
+        builder: (context, snap) {
+          if (!snap.hasData || !snap.data!.exists) {
+            return const Center(child: CircularProgressIndicator());
+          }
+          final r = RequestModel.fromMap(requestId, snap.data!.data()!);
+
+          return ListView(
+            padding: const EdgeInsets.all(16),
+            children: [
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(r.title,
+                        style: Theme.of(context).textTheme.headlineSmall),
+                  ),
+                  StatusChip(r.status),
+                ],
+              ),
+              const SizedBox(height: 8),
+              Text(
+                  '${kCategories[r.category] ?? r.category} • ${r.city} • ${fmtDate(r.createdAt)}'),
+              if (r.budget != null)
+                Text('Okvirni proračun: ${r.budget!.toStringAsFixed(0)} €'),
+              const SizedBox(height: 12),
+              Text(r.description),
+              const SizedBox(height: 12),
+              ImageGallery(refId: r.id, title: 'Slike stranke'),
+              const Divider(height: 32),
+              Text('Dogovorjena ponudba',
+                  style: Theme.of(context).textTheme.titleMedium),
+              const SizedBox(height: 8),
+              Card(
+                child: ListTile(
+                  leading: const Icon(Icons.payments),
+                  title: Text('${offer.price.toStringAsFixed(2)} €'),
+                  subtitle: Text(
+                      'Predviden čas: ${offer.estimatedDays} dni${offer.message.isEmpty ? "" : "\n${offer.message}"}'),
+                  isThreeLine: offer.message.isNotEmpty,
+                ),
+              ),
+              const SizedBox(height: 16),
+              Text('Podatki stranke',
+                  style: Theme.of(context).textTheme.titleMedium),
+              const SizedBox(height: 8),
+              CustomerContactCard(customerId: r.customerId),
+              const SizedBox(height: 24),
+              if (r.status == 'accepted')
+                FilledButton.icon(
+                  icon: const Icon(Icons.task_alt),
+                  label: const Padding(
+                    padding: EdgeInsets.symmetric(vertical: 12),
+                    child: Text('Označi delo kot končano'),
+                  ),
+                  onPressed: () => _markDone(context),
+                ),
+              if (r.status == 'completed')
+                const Card(
+                  child: ListTile(
+                    leading: Icon(Icons.hourglass_top),
+                    title: Text('Delo je označeno kot končano.'),
+                    subtitle: Text('Čakaš, da te stranka oceni.'),
+                  ),
+                ),
+              if (r.status == 'closed') ReceivedReviewCard(requestId: r.id),
+            ],
+          );
+        },
+      ),
+    );
+  }
+}
+
+// Kontaktni podatki stranke, ki jih izvajalec vidi po sprejemu ponudbe.
+class CustomerContactCard extends StatelessWidget {
+  final String customerId;
+  const CustomerContactCard({super.key, required this.customerId});
+
+  @override
+  Widget build(BuildContext context) {
+    return FutureBuilder<DocumentSnapshot<Map<String, dynamic>>>(
+      future:
+          FirebaseFirestore.instance.collection('users').doc(customerId).get(),
+      builder: (context, snap) {
+        if (snap.hasError) return Text('Napaka: ${snap.error}');
+        if (!snap.hasData) {
+          return const Center(child: CircularProgressIndicator());
+        }
+        final d = snap.data!.data() ?? {};
+        return Card(
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+            child: Column(
+              children: [
+                _ContactRow(
+                    icon: Icons.person,
+                    label: 'Ime in priimek',
+                    value: (d['name'] as String?) ?? ''),
+                _ContactRow(
+                    icon: Icons.phone,
+                    label: 'Telefon',
+                    value: (d['phone'] as String?) ?? '',
+                    copyable: true),
+                _ContactRow(
+                    icon: Icons.email,
+                    label: 'E-pošta',
+                    value: (d['email'] as String?) ?? '',
+                    copyable: true),
+                _ContactRow(
+                    icon: Icons.place,
+                    label: 'Kraj',
+                    value: (d['city'] as String?) ?? ''),
+              ],
+            ),
+          ),
+        );
+      },
+    );
+  }
+}
+
+class _ContactRow extends StatelessWidget {
+  final IconData icon;
+  final String label;
+  final String value;
+  final bool copyable;
+  const _ContactRow({
+    required this.icon,
+    required this.label,
+    required this.value,
+    this.copyable = false,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    return ListTile(
+      dense: true,
+      contentPadding: EdgeInsets.zero,
+      leading: Icon(icon),
+      title: Text(value.isEmpty ? '-' : value),
+      subtitle: Text(label),
+      trailing: copyable && value.isNotEmpty
+          ? IconButton(
+              icon: const Icon(Icons.copy),
+              tooltip: 'Kopiraj',
+              onPressed: () {
+                Clipboard.setData(ClipboardData(text: value));
+                ScaffoldMessenger.of(context)
+                    .showSnackBar(const SnackBar(content: Text('Kopirano.')));
+              },
+            )
+          : null,
+    );
+  }
+}
+
+// Ocena, ki jo je stranka oddala izvajalcu (prikaz pri izvajalcu).
+class ReceivedReviewCard extends StatelessWidget {
+  final String requestId;
+  const ReceivedReviewCard({super.key, required this.requestId});
+
+  @override
+  Widget build(BuildContext context) {
+    return StreamBuilder<DocumentSnapshot<Map<String, dynamic>>>(
+      stream: FirebaseFirestore.instance
+          .collection('reviews')
+          .doc(requestId)
+          .snapshots(),
+      builder: (context, snap) {
+        if (!snap.hasData || !snap.data!.exists) {
+          return const Card(
+            child: ListTile(
+              leading: Icon(Icons.check_circle, color: Colors.green),
+              title: Text('Delo je zaključeno.'),
+            ),
+          );
+        }
+        final rv = ReviewModel.fromMap(requestId, snap.data!.data()!);
+        return Card(
+          child: ListTile(
+            leading: const Icon(Icons.check_circle, color: Colors.green),
+            title: const Text('Delo je zaključeno. Ocena stranke:'),
+            subtitle: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                StarRow(rv.rating),
+                if (rv.comment.isNotEmpty) Text(rv.comment),
+              ],
+            ),
+          ),
         );
       },
     );
