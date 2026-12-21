@@ -3,7 +3,7 @@
 | | |
 |---|---|
 | **Člani** | Urban Požar (63240253) |
-| **Repozitorij** | ‹https://github.com/PozarusUrbanus/rabim_mojstra/› |
+| **Repozitorij** | ‹https://github.com/PozarusUrbanus/rabim_mojstra› |
 | **Platforma in orodja** | iOS (testirano na iPhonu), Flutter 3.50.1 (Dart), Firebase Authentication in Cloud Firestore. Razvoj v VS Code in Xcode na macOS. |
 | **Različica dokumenta** | 0.3, 17. 12. 2026 |
 
